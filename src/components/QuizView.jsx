@@ -17,22 +17,27 @@ const QuizView = ({ quiz, onQuizSuccess }) => {
         }
     };
 
-    // Handle quiz submission and scoring (The Core Loop Logic)
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setQuizSubmitted(true);
-        let correctCount = 0;
-        
-        quiz.forEach((question, index) => {
-            // Check if the user's selected answer matches the correct index
-            if (selectedAnswers[index] === question.correct) {
-                correctCount++;
-            }
+        // 1. Calculate Score
+        const handleSubmit = (e) => {
+            e.preventDefault();
+            setQuizSubmitted(true);
+            let correctCount = 0;
+            
+            quiz.forEach((question, index) => {
+                // Check if the user's selected answer matches the correct index
+                if (selectedAnswers[index] === question.correct) {
+                    correctCount++;
+                }
         });
 
         const calculatedScore = (correctCount / quiz.length) * 100;
+        
+        // 2. Set local state for UI feedback
         setScore(calculatedScore);
-
+        setQuizSubmitted(true);
+        
+        // 3. CRITICAL: Hand off results to the parent component for API saving
+        onQuizSubmission(currentVideoId, calculatedScore);
         // Mastery Gate Check (70% is the required passing score)
         if (calculatedScore >= 70) {
             alert(`Passed! Score: ${calculatedScore.toFixed(0)}%. Moving to the next video.`);
@@ -90,16 +95,21 @@ const QuizView = ({ quiz, onQuizSuccess }) => {
                     </div>
                 ))}
                 
-                {!quizSubmitted && (
-                    <button type="submit" style={{ padding: '10px 20px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' }}>
-                        Submit Quiz
-                    </button>
-                )}
+                {/* Check if submission is required */}
+            {!quizSubmitted && (
+                <button type="submit" onClick={handleSubmit} style={{ padding: '10px 20px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' }}>
+                    Submit Quiz
+                </button>
+            )}
 
+                {/* Display score and option to retry if already submitted */}
                 {quizSubmitted && (
                     <div style={{ marginTop: '20px', fontWeight: 'bold' }}>
                         <p>Your Score: <span style={{ color: score >= 70 ? 'green' : 'red' }}>{score.toFixed(0)}%</span></p>
                         <button onClick={() => setQuizSubmitted(false)} style={{ marginRight: '10px' }}>Try Again</button>
+                        <p style={{ color: score >= 70 ? 'green' : 'red' }}>
+                            {score >= 70 ? "Mastery achieved! Proceed to the next video." : "Review the video and try again."}
+                        </p>
                     </div>
                 )}
             </form>

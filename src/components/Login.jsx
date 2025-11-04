@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { setAuthToken } from '../utils/auth';
 
-const Login = ({ onLoginSuccess }) => {
+const Login = ({ onLogin }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-
+    const navigate = useNavigate(); // ⬅️ NEW HOOK
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
@@ -34,7 +35,9 @@ const Login = ({ onLoginSuccess }) => {
 
             const data = await response.json();
             setAuthToken(data.access_token); // Store the token
-            onLoginSuccess(); // Update parent state to show the course
+            onLogin(); // Update parent state to show the course
+            // 🛑 CRITICAL NEW STEP: Redirect user to the dashboard
+            navigate('/dashboard');
         } catch (err) {
             setError(err.message);
         }
@@ -57,6 +60,7 @@ const Login = ({ onLoginSuccess }) => {
                     Log In
                 </button>
             </form>
+            <p>Don't have an account? <span onClick={() => navigate('/register')} style={{color: '#007bff', cursor: 'pointer'}}>Register here</span></p>
         </div>
     );
 };

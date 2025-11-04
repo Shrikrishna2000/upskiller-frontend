@@ -1,4 +1,4 @@
-export const getAuthToken = () => {
+export const getToken = () => {
     return localStorage.getItem('access_token');
 };
 
@@ -6,6 +6,6 @@ export const setAuthToken = (token) => {
     localStorage.setItem('access_token', token);
 };
 
-export const removeAuthToken = () => {
+export const removeToken = () => {
     localStorage.removeItem('access_token');
 };

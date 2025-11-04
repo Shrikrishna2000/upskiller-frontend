@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 // Props: currentVideo.quiz (the questions), onQuizSuccess (function to move to next video)
-const QuizView = ({ quiz, onQuizSuccess }) => {
+const QuizView = ({ quiz, currentVideoId, onQuizSubmission }) => {
     // State to store user's selected option index for each question
     const [selectedAnswers, setSelectedAnswers] = useState({});
     const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -17,33 +17,33 @@ const QuizView = ({ quiz, onQuizSuccess }) => {
         }
     };
 
-        // 1. Calculate Score
-        const handleSubmit = (e) => {
-            e.preventDefault();
-            setQuizSubmitted(true);
-            let correctCount = 0;
-            
-            quiz.forEach((question, index) => {
-                // Check if the user's selected answer matches the correct index
-                if (selectedAnswers[index] === question.correct) {
-                    correctCount++;
-                }
-        });
-
-        const calculatedScore = (correctCount / quiz.length) * 100;
-        
-        // 2. Set local state for UI feedback
-        setScore(calculatedScore);
+    // 1. Calculate Score
+    const handleSubmit = (e) => {
+        e.preventDefault();
         setQuizSubmitted(true);
+        let correctCount = 0;
         
-        // 3. CRITICAL: Hand off results to the parent component for API saving
-        onQuizSubmission(currentVideoId, calculatedScore);
-        // Mastery Gate Check (70% is the required passing score)
-        if (calculatedScore >= 70) {
-            alert(`Passed! Score: ${calculatedScore.toFixed(0)}%. Moving to the next video.`);
-            onQuizSuccess();
+        quiz.forEach((question, index) => {
+            // Check if the user's selected answer matches the correct index
+            if (selectedAnswers[index] === question.correct) {
+                correctCount++;
+            }
+    });
+
+    const calculatedScore = (correctCount / quiz.length) * 100;
+    
+    // 2. Set local state for UI feedback
+    setScore(calculatedScore);
+    setQuizSubmitted(true);
+    
+    // 3. CRITICAL: Hand off results to the parent component for API saving
+    onQuizSubmission(calculatedScore);
+    // Mastery Gate Check (70% is the required passing score)
+    if (calculatedScore >= 70) {
+        alert(`Passed! Score: ${calculatedScore.toFixed(0)}%. Moving to the next video.`);
+        onQuizSuccess();
         } else {
-            alert(`Failed. Score: ${calculatedScore.toFixed(0)}%. Please review and try again.`);
+        alert(`Failed. Score: ${calculatedScore.toFixed(0)}%. Please review and try again.`);
         }
     };
 

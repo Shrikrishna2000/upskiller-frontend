@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // ⬅️ NEW IMPORT
 
-// Props: onSwitchToLogin allows the user to click a link to go to the login screen
-const Register = ({ onSwitchToLogin }) => {
+// The prop onSwitchToLogin is now obsolete
+const Register = () => {
+    const navigate = useNavigate(); // ⬅️ NEW HOOK
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -64,7 +66,14 @@ const Register = ({ onSwitchToLogin }) => {
                 </button>
             </form>
             <p style={{ marginTop: '20px', textAlign: 'center' }}>
-                Already have an account? <button onClick={onSwitchToLogin} style={{ background: 'none', border: 'none', color: '#007bff', cursor: 'pointer' }}>Log In</button>
+                Already have an account? 
+                {/* 🛑 CRITICAL FIX: Use navigate to route to the login page */}
+                <button 
+                    onClick={() => navigate('/login')} 
+                    style={{ background: 'none', border: 'none', color: '#007bff', cursor: 'pointer' }}
+                >
+                    Log In
+                </button>
             </p>
         </div>
     );
